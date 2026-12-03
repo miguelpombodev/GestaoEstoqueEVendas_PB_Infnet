@@ -1,0 +1,399 @@
+@page
+@model PB_GestãoEstoqueEVendas.Pages.Sales.IndexModel
+@using PB_GestãoEstoqueEVendas.Models
+
+@{
+    ViewData["Title"] = "Vendas";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Vendas</h1>
+        <p class="text-muted">
+            Registre vendas, consulte o histórico e gerencie cancelamentos.
+        </p>
+    </div>
+    
+    <!-- RESUMO DAS VENDAS -->
+    <div class="sales-summary">
+
+        <div class="sales-summary-card">
+            <div class="summary-label">Total de pedidos</div>
+            <div class="summary-value">@Model.TotalPedidos</div>
+            <div class="summary-description">Pedidos registrados</div>
+        </div>
+
+        <div class="sales-summary-card completed">
+            <div class="summary-label">Vendas concluídas</div>
+            <div class="summary-value">@Model.PedidosConcluidos</div>
+            <div class="summary-description">Pedidos finalizados</div>
+        </div>
+
+        <div class="sales-summary-card cancelled">
+            <div class="summary-label">Vendas canceladas</div>
+            <div class="summary-value">@Model.PedidosCancelados</div>
+            <div class="summary-description">Pedidos cancelados</div>
+        </div>
+
+        <div class="sales-summary-card revenue">
+            <div class="summary-label">Total vendido</div>
+            <div class="summary-value">
+                @Model.ValorTotalConcluidas.ToString("C")
+            </div>
+            <div class="summary-description">Considera vendas concluídas</div>
+        </div>
+
+    </div>
+</div>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-error">
+        @TempData["ErrorMessage"]
+    </div>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Error))
+{
+    <div class="alert alert-error">
+        @Model.Error
+    </div>
+}
+
+<div class="panel">
+    <div class="panel-header">
+        <h2>Registrar nova venda</h2>
+    </div>
+
+    @if (Model.AvailableProducts.Any())
+    {
+        <form method="post" asp-page-handler="Create" id="saleForm">
+
+            <div id="saleLines">
+
+                <div class="sale-line">
+                    <div class="form-group">
+                        <label>Produto</label>
+
+                        <select name="Lines[0].ProductId" class="form-control" required>
+                            <option value="">Selecione um produto</option>
+
+                            @foreach (var product in Model.AvailableProducts)
+                            {
+                                <option value="@product.Id">
+                                    @product.Nome — @product.Preco.ToString("C")
+                                    (Estoque: @product.QuantidadeEstoque)
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Quantidade</label>
+
+                        <input type="number"
+                               name="Lines[0].Quantity"
+                               class="form-control"
+                               min="1"
+                               value="1"
+                               required />
+                    </div>
+
+                    <div class="form-group line-action">
+                        <button type="button"
+                                class="btn btn-danger btn-sm remove-line"
+                                onclick="removeLine(this)"
+                                disabled>
+                            Remover
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="form-actions">
+                <button type="button"
+                        class="btn btn-secondary"
+                        onclick="addLine()">
+                    + Adicionar produto
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Concluir venda
+                </button>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="empty-state">
+            <p>Não existem produtos ativos com estoque disponível para venda.</p>
+            <p>Registre produtos ou atualize o estoque antes de realizar uma venda.</p>
+        </div>
+    }
+</div>
+
+<!-- CONSULTAR VENDAS -->
+<div class="panel">
+    <div class="panel-header">
+        <h2>Histórico de vendas</h2>
+
+        <span class="text-muted">
+            Total: @Model.Sales.Count venda(s)
+        </span>
+    </div>
+
+    @if (!Model.Sales.Any())
+    {
+        <div class="empty-state">
+            <p>Nenhuma venda foi registrada até o momento.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Nº</th>
+                        <th>Data</th>
+                        <th>Itens</th>
+                        <th>Valor total</th>
+                        <th>Status</th>
+                        <th>Detalhes</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var s in Model.Sales)
+                    {
+                        var quantidadeTotal = s.Itens?.Sum(i => i.Quantidade) ?? 0;
+
+                        <tr>
+                            <td>#@s.Id</td>
+
+                            <td>
+                                @s.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                            </td>
+
+                            <td>@quantidadeTotal</td>
+
+                            <td>@s.ValorTotal.ToString("C")</td>
+
+                            <td>
+                                @if (s.Status == SaleStatus.Concluida)
+                                {
+                                    <span class="pill pill-success">Concluída</span>
+                                }
+                                else
+                                {
+                                    <span class="pill pill-muted">Cancelada</span>
+                                }
+                            </td>
+
+                            <td>
+                                <details>
+                                    <summary>Ver itens</summary>
+
+                                    <ul class="sale-item-list">
+                                        @foreach (var item in s.Itens)
+                                        {
+                                            <li>
+                                                Produto #@item.ProductId —
+                                                Quantidade: @item.Quantidade
+                                            </li>
+                                        }
+                                    </ul>
+                                </details>
+
+                                @if (s.Status == SaleStatus.Cancelada)
+                                {
+                                    @if (s.DataCancelamento.HasValue)
+                                    {
+                                        <small class="sub-cell">
+                                            Cancelada em:
+                                            @s.DataCancelamento.Value
+                                                .ToLocalTime()
+                                                .ToString("dd/MM/yyyy HH:mm")
+                                        </small>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(s.MotivoCancelamento))
+                                    {
+                                        <small class="sub-cell">
+                                            Motivo: @s.MotivoCancelamento
+                                        </small>
+                                    }
+                                }
+                            </td>
+
+                            <td>
+                                @if (s.Status == SaleStatus.Concluida)
+                                {
+                                    <form
+                                        class="form-flex-column"
+                                        method="post"
+                                          asp-page-handler="Cancel"
+                                          onsubmit="return confirm('Confirma o cancelamento desta venda? Os produtos serão devolvidos ao estoque.');">
+
+                                        <input type="hidden" name="id" value="@s.Id" />
+
+                                        <div class="form-group flex-column">
+                                            <label for="motivo-@s.Id">
+                                                Motivo do cancelamento
+                                            </label>
+
+                                            <textarea id="motivo-@s.Id"
+                                                      name="motivo"
+                                                      maxlength="250"
+                                                      required
+                                                      rows="2"
+                                                      class="form-control"
+                                                      placeholder="Informe o motivo..."></textarea>
+                                        </div>
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Cancelar venda
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Sem ações disponíveis</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<template id="saleLineTemplate">
+    <div class="sale-line">
+        <div class="form-group">
+            <label>Produto</label>
+
+            <select class="form-control product-select" required>
+                <option value="">Selecione um produto</option>
+
+                @foreach (var product in Model.AvailableProducts)
+                {
+                    <option value="@product.Id">
+                        @product.Nome — @product.Preco.ToString("C")
+                        (Estoque: @product.QuantidadeEstoque)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Quantidade</label>
+
+            <input type="number"
+                   class="form-control quantity-input"
+                   min="1"
+                   value="1"
+                   required />
+        </div>
+
+        <div class="form-group line-action">
+            <button type="button"
+                    class="btn btn-danger btn-sm remove-line"
+                    onclick="removeLine(this)">
+                Remover
+            </button>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        let lineIndex = 1;
+
+        function addLine() {
+            const template = document.getElementById("saleLineTemplate");
+            const container = document.getElementById("saleLines");
+
+            const clone = template.content.cloneNode(true);
+            const row = clone.querySelector(".sale-line");
+
+            const select = row.querySelector(".product-select");
+            const quantity = row.querySelector(".quantity-input");
+
+            select.name = `Lines[${lineIndex}].ProductId`;
+            quantity.name = `Lines[${lineIndex}].Quantity`;
+
+            container.appendChild(clone);
+
+            lineIndex++;
+            updateRemoveButtons();
+        }
+
+        function removeLine(button) {
+            const row = button.closest(".sale-line");
+
+            if (row) {
+                row.remove();
+                reindexLines();
+            }
+        }
+
+        function reindexLines() {
+            const rows = document.querySelectorAll("#saleLines .sale-line");
+
+            rows.forEach((row, index) => {
+                row.querySelector("select").name =
+                    `Lines[${index}].ProductId`;
+
+                row.querySelector("input[type='number']").name =
+                    `Lines[${index}].Quantity`;
+            });
+
+            lineIndex = rows.length;
+            updateRemoveButtons();
+        }
+
+        function updateRemoveButtons() {
+            const rows = document.querySelectorAll("#saleLines .sale-line");
+
+            rows.forEach(row => {
+                const button = row.querySelector(".remove-line");
+                button.disabled = rows.length === 1;
+            });
+        }
+
+        document.getElementById("saleForm")?.addEventListener("submit", function (event) {
+            const rows = document.querySelectorAll("#saleLines .sale-line");
+
+            if (rows.length === 0) {
+                event.preventDefault();
+                alert("Adicione pelo menos um produto à venda.");
+                return;
+            }
+
+            for (const row of rows) {
+                const product = row.querySelector("select").value;
+                const quantity = Number(row.querySelector("input[type='number']").value);
+
+                if (!product || quantity < 1 || !Number.isInteger(quantity)) {
+                    event.preventDefault();
+                    alert("Selecione um produto e informe uma quantidade válida em todas as linhas.");
+                    return;
+                }
+            }
+        });
+
+        updateRemoveButtons();
+    </script>
+}

@@ -1,0 +1,126 @@
+@page
+@model PB_GestãoEstoqueEVendas.Pages.Categories.IndexModel
+
+@{
+    ViewData["Title"] = "Categorias";
+}
+
+<p class="page-intro">Organize os produtos por grupos e facilite as consultas.</p>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success">@Model.Message</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<div class="split-layout">
+    <section class="panel form-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>@(Model.CategoriaId.HasValue ? "Editar categoria" : "Nova categoria")</h3>
+                <p>
+                    @(Model.CategoriaId.HasValue
+                        ? "Altere os dados da categoria selecionada."
+                        : "Crie uma categoria para classificar produtos.")
+                </p>
+            </div>
+        </div>
+
+        <form method="post" asp-page-handler="Salvar" class="stack-form">
+            <input type="hidden" asp-for="CategoriaId" />
+
+            <label>
+                Nome
+                <input asp-for="Nome" required maxlength="80" />
+            </label>
+
+            <span asp-validation-for="Nome" class="text-danger"></span>
+
+            <label>
+                Descrição
+                <textarea asp-for="Descricao" rows="3"></textarea>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    @(Model.CategoriaId.HasValue ? "Salvar alterações" : "Salvar categoria")
+                </button>
+
+                @if (Model.CategoriaId.HasValue)
+                {
+                    <a asp-page="./Index" class="btn btn-secondary">Cancelar</a>
+                }
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Categorias</h3>
+                <p>@Model.Items.Count cadastrada(s)</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Produtos</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var c in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@c.Nome</strong>
+                                <small class="sub-cell">@c.Descricao</small>
+                            </td>
+
+                            <td>@c.Produtos.Count</td>
+
+                            <td>
+                                <div class="table-actions">
+                                    <a asp-page-handler="Editar"
+                                       asp-route-id="@c.Id"
+                                       class="btn btn-secondary">
+                                        Editar
+                                    </a>
+
+                                    <form method="post"
+                                          asp-page-handler="Excluir"
+                                          asp-route-id="@c.Id"
+                                          onsubmit="return confirm('Tem certeza de que deseja excluir esta categoria?');">
+
+                                        <button type="submit" class="btn btn-danger">
+                                            Excluir
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="3">Nenhuma categoria cadastrada.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

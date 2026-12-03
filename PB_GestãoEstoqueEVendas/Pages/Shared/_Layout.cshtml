@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>@ViewData["Title"] - EstoquePro</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+</head>
+<body>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <aside class="sidebar">
+        <a class="brand" asp-page="/Index"><span class="brand-mark">E</span><span>Estoque<span
+                    class="brand-light">Pro</span></span></a>
+        <div class="nav-caption">MENU PRINCIPAL</div>
+        <nav>
+            <a asp-page="/Index"><span>▦</span> Visão geral</a>
+            <a asp-page="/Products/Index"><span>▣</span> Produtos</a>
+            <a asp-page="/Categories/Index"><span>◫</span> Categorias</a>
+            <a asp-page="/Suppliers/Index"><span>♧</span> Fornecedores</a>
+            <a asp-page="/Stock/Index"><span>⇅</span> Estoque</a>
+            <a asp-page="/Sales/Index"><span>▤</span> Vendas</a>
+            <a asp-page="/Reports/Index"><span>▥</span> Relatórios</a>
+            @if (User.IsInRole("Administrador"))
+            {
+                <a asp-page="/Users/Index"><span>♙</span> Usuários</a>
+            }
+>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="user-chip">
+                <div class="avatar">@(User.Identity?.Name?.Substring(0, 1).ToUpper())</div>
+                <div><strong>@User.Identity?.Name</strong><small>Área administrativa</small></div>
+            </div>
+            <form method="post" asp-area="Identity" asp-page="/Account/Logout">
+                <button class="logout">↪ Sair</button>
+            </form>
+        </div>
+    </aside>
+}
+<main class="main @(User.Identity?.IsAuthenticated == true ? "" : "main-anon")">
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <header class="topbar">
+            <div><span class="eyebrow">SISTEMA DE GESTÃO</span>
+                <h1>@ViewData["Title"]</h1></div>
+            <div class="topbar-right"><span class="status-dot"></span> Sistema operacional</div>
+        </header>
+    }
+    <div class="content">@RenderBody()</div>
+    <footer>EstoquePro <span>•</span> Sistema de Gestão de Estoque e Vendas</footer>
+</main>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

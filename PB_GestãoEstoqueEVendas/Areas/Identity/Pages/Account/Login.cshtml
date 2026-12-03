@@ -1,0 +1,40 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Entrar";
+}
+
+<section class="login-hero">
+    <div class="login-card">
+        <div class="brand brand-login">
+            <span class="brand-mark">E</span><span>Estoque<span class="brand-light">Pro</span></span>
+        </div>
+        <h1>Bem-vindo<br /><span>de volta.</span></h1>
+        <p>Introduza as suas credenciais para aceder ao sistema.</p>
+
+        <form id="account" method="post" class="stack-form">
+            <div asp-validation-summary="ModelOnly" class="alert alert-error" role="alert"></div>
+
+            <label>
+                E-mail
+                <input asp-for="Input.Email" autocomplete="username" placeholder="nome@empresa.com" required />
+                <span asp-validation-for="Input.Email" class="field-error"></span>
+            </label>
+
+            <label>
+                Palavra-passe
+                <input asp-for="Input.Password" autocomplete="current-password" placeholder="••••••••" required />
+                <span asp-validation-for="Input.Password" class="field-error"></span>
+            </label>
+
+            <label class="check-row">
+                <input asp-for="Input.RememberMe" type="checkbox" />
+                Manter sessão iniciada
+            </label>
+
+            <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+        </form>
+
+        <small>Plataforma de gestão para comércio varejista</small>
+    </div>
+</section>

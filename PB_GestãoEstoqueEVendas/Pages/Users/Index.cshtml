@@ -1,0 +1,20 @@
+@page
+@model PB_GestãoEstoqueEVendas.Pages.Users.IndexModel
+
+@{
+    ViewData["Title"] = "Usuários";
+}
+<p class="page-intro">Gerencie os acessos e os perfis de utilização do sistema.</p>
+@if (!string.IsNullOrEmpty(Model.Message)) { <div class="alert alert-success">@Model.Message</div> }
+@if (!string.IsNullOrEmpty(Model.Error)) { <div class="alert alert-error">@Model.Error</div> }
+<div class="split-layout">
+    <section class="panel form-panel"><div class="panel-heading"><div><h3>Novo usuário</h3><p>Crie uma conta e atribua um perfil de acesso.</p></div></div>
+        <form method="post" class="stack-form">
+            <label>Nome completo<input asp-for="Input.NomeCompleto" required maxlength="120"/></label>
+            <label>E-mail<input asp-for="Input.Email" type="email" required/></label>
+            <label>Senha inicial<input asp-for="Input.Senha" type="password" minlength="8" required/></label>
+            <label>Perfil<select asp-for="Input.Perfil"><option>Funcionario</option><option>Gerente</option><option>Administrador</option></select></label>
+            <button class="btn btn-primary">Criar usuário</button>
+        </form></section>
+    <section class="panel"><div class="panel-heading"><div><h3>Usuários cadastrados</h3><p>@Model.Users.Count conta(s)</p></div></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th></tr></thead><tbody>@foreach(var u in Model.Users){<tr><td><strong>@u.Name</strong></td><td>@u.Email</td><td><span class="pill pill-muted">@u.Role</span></td></tr>}</tbody></table></div></section>
+</div>

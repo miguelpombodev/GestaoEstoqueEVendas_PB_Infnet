@@ -1,0 +1,14 @@
+@page
+@model PB_GestãoEstoqueEVendas.Pages.Reports.IndexModel
+
+@{
+    ViewData["Title"] = "Relatórios";
+}
+<p class="page-intro">Indicadores operacionais e informações para acompanhamento do negócio.</p>
+<div class="stats-grid">
+    <div class="stat-card"><div class="stat-icon blue">R$</div><div><span>Faturamento no mês</span><strong>@Model.MonthRevenue.ToString("C")</strong><small>Vendas concluídas</small></div></div>
+    <div class="stat-card"><div class="stat-icon green">▤</div><div><span>Vendas no mês</span><strong>@Model.MonthSales</strong><small>Operações concluídas</small></div></div>
+    <div class="stat-card"><div class="stat-icon orange">!</div><div><span>Itens com estoque baixo</span><strong>@Model.LowStock</strong><small>Necessitam reposição</small></div></div>
+    <div class="stat-card"><div class="stat-icon purple">▣</div><div><span>Produtos ativos</span><strong>@Model.ActiveProducts</strong><small>No catálogo</small></div></div>
+</div>
+<section class="panel"><div class="panel-heading"><div><h3>Produtos mais vendidos</h3><p>Classificação por quantidade vendida em vendas concluídas</p></div></div><div class="table-wrap"><table><thead><tr><th>Produto</th><th>Unidades vendidas</th><th>Receita</th></tr></thead><tbody>@foreach(var p in Model.TopProducts){<tr><td><strong>@p.Name</strong></td><td>@p.Quantity</td><td>@p.Revenue.ToString("C")</td></tr>}</tbody></table></div></section>

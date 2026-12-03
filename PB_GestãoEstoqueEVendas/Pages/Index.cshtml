@@ -1,0 +1,39 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Visão geral";
+}
+
+@if (!User.Identity!.IsAuthenticated)
+{
+    <section class="login-hero">
+        <div class="login-card">
+            <div class="brand brand-login"><span class="brand-mark">E</span><span>Estoque<span class="brand-light">Pro</span></span></div>
+            <h1>Gestão simples.<br/><span>Controle total.</span></h1>
+            <p>Gerencie produtos, estoque e vendas em um só lugar.</p>
+            <a class="btn btn-primary btn-block" href="/Identity/Account/Login">Acessar sistema</a>
+            <small>Plataforma de gestão para comércio varejista</small>
+        </div>
+    </section>
+}
+else
+{
+    <div class="welcome-row"><div><h2>Bem-vindo de volta.</h2><p>Acompanhe os principais indicadores da sua operação.</p></div><a class="btn btn-primary" asp-page="/Sales/Index">＋ Nova venda</a></div>
+    <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon blue">▣</div><div><span>Produtos cadastrados</span><strong>@Model.TotalProducts</strong><small>Itens ativos no catálogo</small></div></div>
+        <div class="stat-card"><div class="stat-icon green">▤</div><div><span>Vendas realizadas</span><strong>@Model.TotalSales</strong><small>Vendas concluídas</small></div></div>
+        <div class="stat-card"><div class="stat-icon purple">R$</div><div><span>Faturamento</span><strong>@Model.Revenue.ToString("C")</strong><small>Vendas concluídas</small></div></div>
+        <div class="stat-card"><div class="stat-icon orange">!</div><div><span>Estoque baixo</span><strong>@Model.LowStock</strong><small>Produtos no mínimo ou abaixo</small></div></div>
+    </div>
+    <div class="panel-grid">
+        <section class="panel"><div class="panel-heading"><div><h3>Estoque em atenção</h3><p>Produtos que atingiram o estoque mínimo</p></div><a asp-page="/Stock/Index">Ver estoque →</a></div>
+            @if (Model.LowStockProducts.Count == 0) { <div class="empty-state">Nenhum produto com estoque baixo.</div> }
+            else { <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Disponível</th><th>Mínimo</th><th>Status</th></tr></thead><tbody>
+            @foreach (var p in Model.LowStockProducts) { <tr><td><strong>@p.Nome</strong><small class="sub-cell">@p.Codigo</small></td><td>@p.QuantidadeEstoque</td><td>@p.EstoqueMinimo</td><td><span class="pill pill-warning">Repor estoque</span></td></tr> }
+            </tbody></table></div> }
+        </section>
+        <section class="panel"><div class="panel-heading"><div><h3>Ações rápidas</h3><p>Acesse as tarefas mais utilizadas</p></div></div>
+            <div class="quick-actions"><a asp-page="/Products/Index"><span>＋</span><div><strong>Novo produto</strong><small>Adicionar item ao catálogo</small></div><b>→</b></a><a asp-page="/Stock/Index"><span>⇅</span><div><strong>Movimentar estoque</strong><small>Registrar entrada ou saída</small></div><b>→</b></a><a asp-page="/Sales/Index"><span>▤</span><div><strong>Registrar venda</strong><small>Efetuar uma nova venda</small></div><b>→</b></a></div>
+        </section>
+    </div>
+}

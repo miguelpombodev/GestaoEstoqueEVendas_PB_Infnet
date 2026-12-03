@@ -1,0 +1,119 @@
+@page
+@model PB_GestãoEstoqueEVendas.Pages.Stock.IndexModel
+
+@{
+    ViewData["Title"] = "Controle de estoque";
+}
+
+
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h3>Histórico de movimentações</h3>
+            <p>Consulte as movimentações utilizando os filtros disponíveis.</p>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Filtrar movimentações</h3>
+                <p>Pesquise por produto, tipo ou período.</p>
+            </div>
+        </div>
+
+        <form method="get" class="stack-form">
+
+            <label>
+                Produto
+
+                <select asp-for="FilterProductId"
+                        asp-items="Model.ProductOptions">
+                    <option value="">Todos os produtos</option>
+                </select>
+            </label>
+
+            <label>
+                Tipo de movimentação
+
+                <select asp-for="FilterTipo">
+                    <option value="">Todas</option>
+                    <option value="Entrada">Entrada</option>
+                    <option value="Saida">Saída</option>
+                </select>
+            </label>
+
+            <label>
+                Data inicial
+
+                <input asp-for="DataInicial" type="date" />
+            </label>
+
+            <label>
+                Data final
+
+                <input asp-for="DataFinal" type="date" />
+            </label>
+
+            <button type="submit" class="btn btn-primary">
+                Filtrar
+            </button>
+
+            <a asp-page="./Index" class="btn btn-secondary">
+                Limpar filtros
+            </a>
+
+        </form>
+    </section>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Produto</th>
+                    <th>Tipo</th>
+                    <th>Quantidade</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var m in Model.Movements)
+                {
+                    <tr>
+                        <td>
+                            @m.Data.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        </td>
+
+                        <td>@m.Product?.Nome</td>
+
+                        <td>
+                            @if (m.Tipo == MovementType.Entrada)
+                            {
+                                <span class="pill pill-success">Entrada</span>
+                            }
+                            else
+                            {
+                                <span class="pill pill-muted">Saída</span>
+                            }
+                        </td>
+
+                        <td>@m.Quantidade</td>
+
+                        <td>@m.Observacao</td>
+                    </tr>
+                }
+
+                @if (!Model.Movements.Any())
+                {
+                    <tr>
+                        <td colspan="5">
+                            Nenhuma movimentação encontrada.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

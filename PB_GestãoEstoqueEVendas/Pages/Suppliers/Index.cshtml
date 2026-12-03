@@ -1,0 +1,159 @@
+@page
+@model PB_GestãoEstoqueEVendas.Pages.Suppliers.IndexModel
+
+@{
+    ViewData["Title"] = "Fornecedores";
+}
+
+<p class="page-intro">Mantenha os dados de contato dos fornecedores.</p>
+
+@if (!string.IsNullOrEmpty(Model.Message))
+{
+    <div class="alert alert-success">@Model.Message</div>
+}
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-error">@Model.ErrorMessage</div>
+}
+
+<div class="split-layout">
+
+    <!-- Formulário de cadastro e edição -->
+    <section class="panel form-panel">
+        <div class="panel-heading">
+            <div>
+                <h3>@(Model.FornecedorId.HasValue ? "Editar fornecedor" : "Novo fornecedor")</h3>
+                <p>
+                    @(Model.FornecedorId.HasValue
+                        ? "Altere os dados do fornecedor selecionado."
+                        : "Cadastre os dados comerciais.")
+                </p>
+            </div>
+        </div>
+
+        <form method="post" asp-page-handler="Salvar" class="stack-form">
+
+            <input type="hidden" asp-for="FornecedorId" />
+
+            <label>
+                Nome
+                <input asp-for="Input.Nome" required maxlength="120" />
+            </label>
+            <span asp-validation-for="Input.Nome" class="field-error"></span>
+
+            <label>
+                Documento
+                <input asp-for="Input.Documento" />
+            </label>
+
+            <label>
+                E-mail
+                <input asp-for="Input.Email" type="email" />
+            </label>
+            <span asp-validation-for="Input.Email" class="field-error"></span>
+
+            <label>
+                Telefone
+                <input asp-for="Input.Telefone" />
+            </label>
+
+            <label>
+                Endereço
+                <input asp-for="Input.Endereco" />
+            </label>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    @(Model.FornecedorId.HasValue ? "Salvar alterações" : "Salvar fornecedor")
+                </button>
+
+                @if (Model.FornecedorId.HasValue)
+                {
+                    <a asp-page="./Index" class="btn btn-secondary">
+                        Cancelar
+                    </a>
+                }
+            </div>
+
+        </form>
+    </section>
+
+    <!-- Lista de fornecedores -->
+    <section class="panel">
+        <div class="panel-heading">
+            <div>
+                <h3>Fornecedores cadastrados</h3>
+                <p>@Model.Items.Count fornecedor(es)</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fornecedor</th>
+                        <th>Contato</th>
+                        <th>Endereço</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var s in Model.Items)
+                    {
+                        <tr>
+                            <td>
+                                <strong>@s.Nome</strong>
+                                <small class="sub-cell">@s.Documento</small>
+                            </td>
+
+                            <td>
+                                @s.Email
+                                <small class="sub-cell">@s.Telefone</small>
+                            </td>
+
+                            <td>@s.Endereco</td>
+
+                            <td>
+                                <div class="table-actions">
+
+                                    <a asp-page-handler="Editar"
+                                       asp-route-id="@s.Id"
+                                       class="btn btn-secondary btn-sm">
+                                        Editar
+                                    </a>
+
+                                    <form method="post"
+                                          asp-page-handler="Excluir"
+                                          asp-route-id="@s.Id"
+                                          onsubmit="return confirm('Tem certeza de que deseja excluir este fornecedor?');">
+
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            Excluir
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+                    }
+
+                    @if (!Model.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                Nenhum fornecedor cadastrado.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
